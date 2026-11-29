@@ -351,6 +351,17 @@ código:
   e só é recusado no fim — depois de gastar o minuto de macOS, que custa dez
   vezes o do ubuntu. Por isso o workflow confere a série do build do Xcode
   antes de qualquer coisa.
+- **O app é só iPhone (`TARGETED_DEVICE_FAMILY = 1`), e isso foi decisão.**
+  O template do Capacitor vem com `"1,2"` (iPhone e iPad), e o primeiro envio
+  foi recusado: app de iPad é **obrigado** a suportar as quatro orientações,
+  por causa do multitarefa, e o Combinado é retrato. O `UIRequiresFullScreen`,
+  que antes dispensava isso, não vale mais no SDK novo. Então ou se desenha
+  paisagem, ou se tira o iPad. Tirou-se o iPad: o layout é feito e conferido
+  em 390×844, e entregar paisagem não testada quebraria a tela justamente
+  para a criança. O app continua rodando em iPad, em modo de compatibilidade.
+  Suporte de verdade a iPad é projeto à parte, com desenho — e aí voltam as
+  quatro orientações e a chave `UISupportedInterfaceOrientations~ipad`, que
+  foi removida junto.
 - **O nome e o bundle id do perfil saem de dentro do próprio perfil**
   (`security cms -D` + `PlistBuddy`), nunca de um segredo digitado à mão. E o
   workflow recusa perfil que não seja de `br.com.combinado.app`: perfil
