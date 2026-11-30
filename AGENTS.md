@@ -390,6 +390,37 @@ exportar o que já existe. Fazer à mão primeiro deixa a automação mais fáci
 não mais difícil. Só o App ID e o registro no App Store Connect não têm
 atalho.
 
+### O que só quebra em aparelho de verdade
+
+O app passou meses em Android sem sinal de nada disso. No **primeiro** teste
+num iPhone, três defeitos de uma vez, na mesma tela — e os três passaram por
+build, lint e 455 testes, porque dependem do que nenhum jsdom tem: recorte de
+tela e folha de estilo padrão do WebKit.
+
+- **Área segura.** `viewport-fit=cover` manda a web até a borda, e no iPhone
+  com ilha dinâmica a barra de status come uns 54px. O padding do topo era
+  14px fixos: o ✕ de voltar nascia embaixo do relógio, aparecia pela metade e
+  **não recebia o toque**. Vale para o rodapé também — a barra de gesto rouba
+  o toque de quem encosta nela, e lá mora o botão de pedir ajuda, que é
+  justamente o que não pode ter barreira. Em aparelho sem recorte `env()`
+  vale 0, então nada muda no Android.
+- **Texto de `<button>` sem `color` sai AZUL no iOS**, herdando o azul do
+  sistema. No Android não. Por isso "Primeiros passos" apareceu azul e a
+  descrição, que tinha cor declarada, não. O reset `.rt * { color: inherit }`
+  resolve de uma vez, e está na especificidade do reset para que toda regra
+  de cor abaixo continue vencendo.
+- **`<span>` dentro de botão corre na mesma linha.** Nome e descrição do
+  nível saíam colados: "Primeiros passosUm micro-passo por tela". E o
+  `margin-top` do desc não fazia efeito nenhum, porque elemento em linha
+  ignora margem vertical. Esse valia nos dois sistemas e ninguém viu no
+  Android.
+
+Quem impede a volta é `teste:aparelho`, que lê o CSS do fonte. Ele não
+substitui olhar num aparelho — nada substitui —, mas impede que a correção
+seja desfeita em silêncio. Confere também que **não há crase dentro do
+literal de CSS**: crase ali termina a string e quebra o build, já aconteceu
+duas vezes, e a segunda foi com este arquivo aberto avisando.
+
 ### Mais cinco coisas que não se mexem
 
 - **A prancha fala sempre**, mesmo com a narração automática desligada no perfil
@@ -441,7 +472,7 @@ percebe e abandona.
 
 ```bash
 npm run build     # tem de passar sem avisos
-npm run teste     # 455 verificações, em doze suítes
+npm run teste     # 467 verificações, em treze suítes
 ```
 
 As suítes, se precisar rodar uma só: `teste:fluxo` (ativação → níveis → rotina →
@@ -452,7 +483,8 @@ a faixa de carência e a prévia de idioma),
 (prancha e sentimentos), `teste:notas` (o caderno e o resumo),
 `teste:pausas` (as quatro cenas do corpo), `teste:ajuste` (o assistente e o
 check-in da criança), `teste:nivel4` (propriedade, partilha e padrão),
-`teste:idioma` (o guarda do texto cru) e `teste:contraste` (a paleta).
+`teste:idioma` (o guarda do texto cru), `teste:contraste` (a paleta) e
+`teste:aparelho` (área segura, azul do iOS, crase no CSS).
 
 As dez primeiras são testes de renderização de verdade, com jsdom: o projeto
 já teve um erro de inicialização que passou pela checagem de sintaxe e só

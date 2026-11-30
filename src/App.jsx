@@ -51,6 +51,11 @@ const CSS = `
 /* Fontes vêm de @fontsource, importadas em main.jsx — nada é buscado na internet. */
 
 .rt, .rt * { box-sizing: border-box; margin: 0; padding: 0; }
+/* No iOS, texto de <button> sem color sai AZUL do sistema. No Android não:
+   por isso "Primeiros passos" apareceu azul só no iPhone, e só no primeiro
+   teste em aparelho de verdade. Fica aqui, na especificidade do reset, para
+   que toda regra de cor abaixo continue vencendo. */
+.rt * { color: inherit; }
 
 .rt {
   /* cores institucionais da moldura — a clínica pode sobrescrever o destaque */
@@ -89,7 +94,13 @@ const CSS = `
   color: var(--tinta);
   background: radial-gradient(120% 70% at 50% 0%, #F4FAF8 0%, var(--neblina) 60%, #DFEAE7 100%);
   min-height: 100vh; display: flex; justify-content: center;
-  padding: 14px 12px 26px; -webkit-tap-highlight-color: transparent;
+  /* viewport-fit=cover no index.html faz a web ir até a borda da tela, e
+     no iPhone com ilha dinâmica a barra de status come uns 54px. Sem o
+     inset, o ✕ de voltar nasce embaixo do relógio: aparece pela metade e
+     não recebe o toque. Em aparelho sem recorte o env() vale 0, então isto
+     não muda nada no Android. */
+  padding: calc(14px + env(safe-area-inset-top)) 12px calc(26px + env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color: transparent;
 }
 .rt.calmo { --t: 0; }
 
@@ -281,8 +292,13 @@ h1, h2, h3, .display { font-family: 'Baloo 2', ui-rounded, system-ui, sans-serif
 .nivel-idade { font-family: 'Baloo 2', sans-serif; font-size: 22px; color: var(--musgo); width: 62px;
   flex-shrink: 0; text-align: center; line-height: 1.05; }
 .nivel-idade small { display: block; font-size: 11px; color: var(--tinta-3); font-weight: 800; letter-spacing: .05em; }
-.nivel-nome { font-family: 'Baloo 2', sans-serif; font-size: 17px; }
-.nivel-desc { font-size: 13px; color: var(--tinta-3); font-weight: 600; margin-top: 3px; line-height: 1.45; }
+/* Os dois são <span> dentro do botão. Sem display:block eles correm na
+   mesma linha e sai "Primeiros passosUm micro-passo por tela" — e o
+   margin-top do desc não faz efeito nenhum, porque elemento em linha
+   ignora margem vertical. */
+.nivel-nome { font-family: 'Baloo 2', sans-serif; font-size: 17px; display: block; }
+.nivel-desc { font-size: 13px; color: var(--tinta-3); font-weight: 600; margin-top: 3px;
+  line-height: 1.45; display: block; }
 
 /* ---------- álbum e relatório ---------- */
 .album { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
@@ -373,7 +389,10 @@ h1, h2, h3, .display { font-family: 'Baloo 2', ui-rounded, system-ui, sans-serif
 .passo-edit { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 7px; }
 .passo-edit .campo { font-size: 15px; padding: 11px 13px; }
 /* ---------- chamar um adulto ---------- */
-.fixos { position: fixed; right: 16px; bottom: 18px; z-index: 30; display: flex;
+/* O botão de pedir ajuda flutua no canto. Sem o inset ele encosta na barra
+   de gesto do iPhone, que rouba o toque — e pedir ajuda é justamente o que
+   não pode ter barreira. */
+.fixos { position: fixed; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 30; display: flex;
   flex-direction: column; align-items: flex-end; gap: 9px; }
 .chamar { display: flex; align-items: center; gap: 8px; border: none; cursor: pointer;
   background: var(--coral); color: var(--tinta-forte); border-radius: 999px;
@@ -407,7 +426,7 @@ h1, h2, h3, .display { font-family: 'Baloo 2', ui-rounded, system-ui, sans-serif
   gap: 9px; text-align: center; }
 
 .scrim { position: fixed; inset: 0; background: rgba(20,38,35,.45); z-index: 40; }
-.folha { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 41; max-width: 436px;
+.folha { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 41; max-width: 436px;
   margin: 0 auto; background: var(--papel); border-radius: 30px; padding: 20px 20px 18px;
   box-shadow: 0 -6px 40px -10px rgba(20,38,35,.5); display: flex; flex-direction: column;
   align-items: center; gap: 7px; text-align: center;
